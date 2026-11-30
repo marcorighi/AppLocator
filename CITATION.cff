@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the following metadata."
+title: "AppLocator: An Android Application for Locating Apps within Launcher Folders"
+type: software
+authors:
+  - family-names: Righi
+    given-names: Marco
+    email: marco.righi@cnr.it
+version: "0.0.10"
+license: GPL-3.0-only
+repository-code: https://github.com/marcorighi/AppLocator
+keywords:
+  - Android
+  - launcher
+  - app search
+  - accessibility

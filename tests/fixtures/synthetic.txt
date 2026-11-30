@@ -1,0 +1,14 @@
+inv.numRows: 5
+inv.numColumns: 4
+numShownHotseatIcons: 3
+Homescreen 7
+Homescreen 13
+---- items id map
+ItemInfo(id=1 type=FOLDER container=-100 targetComponent=null screen=13 cell(2,1) span(1,1) rank=0 user=UserHandle{0} title=Tools)
+ItemInfo(id=2 type=APP container=1 targetComponent=ComponentInfo{example.alpha/.Main} screen=0 cell(0,0) span(1,1) rank=0 user=UserHandle{0} title=AlphaTool)
+ItemInfo(id=3 type=APP container=-100 targetComponent=ComponentInfo{example.beta/.Main} screen=7 cell(0,3) span(1,1) rank=0 user=UserHandle{0} title=Beta Notes)
+ItemInfo(id=4 type=APP container=-101 targetComponent=ComponentInfo{example.gamma/.Main} screen=0 cell(1,0) span(1,1) rank=0 user=UserHandle{0} title=Gamma Dial)
+ItemInfo(id=5 type=APP container=-100 targetComponent=ComponentInfo{example.alpha/.Main} screen=13 cell(0,4) span(1,1) rank=0 user=UserHandle{0} title=AlphaTool)
+ItemInfo(id=6 type=WIDGET container=-100 targetComponent=ComponentInfo{example.widget/.Widget} screen=7 cell(0,0) span(2,2) rank=0 user=UserHandle{0} title=Widget)
+shortcut counts
+title="Unplaced Example" bitmapIcon=none componentName=example.unplaced
