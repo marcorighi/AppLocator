@@ -6,6 +6,7 @@ authors:
   - family-names: Righi
     given-names: Marco
     email: marco.righi@cnr.it
+    orcid: https://orcid.org/0000-0002-1448-0960
 version: "0.0.10"
 date-released: 2026-11-30
 doi: 10.5281/zenodo.24689800

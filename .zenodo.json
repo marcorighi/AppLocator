@@ -2,7 +2,8 @@
   "title": "AppLocator: An Android Application for Locating Apps within Launcher Folders",
   "creators": [
     {
-      "name": "Righi, Marco"
+      "name": "Righi, Marco",
+      "orcid": "0000-0002-1448-0960"
     }
   ],
   "description": "<p>Native Android software for searching applications and locating their containing folders on Motorola Launcher3. Includes a schematic map and optional user-initiated accessibility highlighting. V010 was validated on Motorola Moto G57; other launchers and devices remain unverified. The archive includes synthetic regression tests and no personal device dump.</p>",
