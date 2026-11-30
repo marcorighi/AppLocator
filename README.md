@@ -56,3 +56,13 @@ The public tests run against a fictional fixture, not a dump from a real phone. 
 Use `CITATION.cff` to cite this software. Version 0.0.10 DOI: https://doi.org/10.5281/zenodo.24689800. All versions: https://doi.org/10.5281/zenodo.24689799. Licensed under GPL-3.0-only; see `LICENSE`. This project is not affiliated with Motorola or Google. No institutional endorsement is asserted.
 
 Copyright (C) 2026 Marco Righi.
+
+## Scientific documentation
+
+Righi, M. (2026). *AppLocator: Design, Implementation and Experimental Validation of an Android Application for Locating Apps within Launcher Folders* (Version 1.0).
+Technical Report. Zenodo.
+
+DOI: [10.5281/zenodo.24696096](https://doi.org/10.5281/zenodo.24696096)
+
+The report documents the architecture, algorithms,
+experimental validation and limitations of AppLocator v0.0.10.

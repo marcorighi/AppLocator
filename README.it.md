@@ -23,3 +23,13 @@ Eseguire `bash tests/run.sh` con JDK 17 o compatibile. Il dataset pubblico è si
 Nessuna pubblicità e nessun permesso Internet. Consultare [PRIVACY.md](PRIVACY.md) per i dettagli sui dati locali e sui permessi. Licenza GPL-3.0-only, citazione in `CITATION.cff`. DOI della versione 0.0.10: https://doi.org/10.5281/zenodo.24689800. DOI di tutte le versioni: https://doi.org/10.5281/zenodo.24689799. Non si dichiara alcuna approvazione istituzionale.
 
 Copyright (C) 2026 Marco Righi.
+
+## Documentazione scientifica
+
+Righi, M. (2026). *AppLocator: Design, Implementation and Experimental Validation of an Android Application for Locating Apps within Launcher Folders* (Version 1.0).
+Technical Report. Zenodo.
+
+DOI: [10.5281/zenodo.24696096](https://doi.org/10.5281/zenodo.24696096)
+
+Il rapporto descrive l'architettura, gli algoritmi,
+la validazione sperimentale e i limiti di AppLocator v0.0.10.
