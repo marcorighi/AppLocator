@@ -1,5 +1,7 @@
 # AppLocator — documentazione italiana
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24689799.svg)](https://doi.org/10.5281/zenodo.24689799)
+
 App Android per individuare le applicazioni e le cartelle che le contengono nella Home del launcher Motorola. Autore: Marco Righi (marco.righi@cnr.it).
 
 ## Funzionamento
@@ -18,6 +20,6 @@ Servono JDK 17, Gradle 8.9, Android SDK API 35, Build Tools 34.0.0 e ADB. Non è
 
 Eseguire `bash tests/run.sh` con JDK 17 o compatibile. Il dataset pubblico è sintetico. I test non sostituiscono le prove sul dispositivo. Vedere [VALIDATION.md](VALIDATION.md).
 
-Nessuna pubblicità e nessun permesso Internet. Consultare [PRIVACY.md](PRIVACY.md) per i dettagli sui dati locali e sui permessi. Licenza GPL-3.0-only, citazione in `CITATION.cff`. Il DOI verrà aggiunto dopo il deposito Zenodo. Non si dichiara alcuna approvazione istituzionale.
+Nessuna pubblicità e nessun permesso Internet. Consultare [PRIVACY.md](PRIVACY.md) per i dettagli sui dati locali e sui permessi. Licenza GPL-3.0-only, citazione in `CITATION.cff`. DOI della versione 0.0.10: https://doi.org/10.5281/zenodo.24689800. DOI di tutte le versioni: https://doi.org/10.5281/zenodo.24689799. Non si dichiara alcuna approvazione istituzionale.
 
 Copyright (C) 2026 Marco Righi.

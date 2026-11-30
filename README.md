@@ -1,5 +1,7 @@
 # AppLocator
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24689799.svg)](https://doi.org/10.5281/zenodo.24689799)
+
 An Android application for finding apps and their containing folders on the Motorola Launcher3 home screen. Developed by Marco Righi (marco.righi@cnr.it).
 
 [Italian documentation](README.it.md) · [Privacy](PRIVACY.md) · [Changes](CHANGELOG.md)
@@ -51,6 +53,6 @@ The public tests run against a fictional fixture, not a dump from a real phone. 
 
 ## Citation and license
 
-Use `CITATION.cff` to cite this software. The DOI will be added once Zenodo archives the first release. Licensed under GPL-3.0-only; see `LICENSE`. This project is not affiliated with Motorola or Google. No institutional endorsement is asserted.
+Use `CITATION.cff` to cite this software. Version 0.0.10 DOI: https://doi.org/10.5281/zenodo.24689800. All versions: https://doi.org/10.5281/zenodo.24689799. Licensed under GPL-3.0-only; see `LICENSE`. This project is not affiliated with Motorola or Google. No institutional endorsement is asserted.
 
 Copyright (C) 2026 Marco Righi.
