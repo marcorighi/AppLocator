@@ -72,3 +72,17 @@ DOI: [10.5281/zenodo.24696096](https://doi.org/10.5281/zenodo.24696096)
 
 Il rapporto descrive l'architettura, gli algoritmi,
 la validazione sperimentale e i limiti di AppLocator v0.0.10.
+
+## Sostieni AppLocator
+
+AppLocator è un software gratuito e open source.
+Tutte le funzionalità sono disponibili gratuitamente.
+
+Se ritieni utile questo progetto, puoi sostenere
+il suo sviluppo indipendente con un contributo
+volontario tramite PayPal.
+
+[Sostieni AppLocator tramite PayPal](https://paypal.me/marcorighi26)
+
+Contributo suggerito: 1 euro.
+Qualsiasi contributo è completamente facoltativo.

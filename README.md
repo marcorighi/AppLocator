@@ -105,3 +105,17 @@ DOI: [10.5281/zenodo.24696096](https://doi.org/10.5281/zenodo.24696096)
 
 The report documents the architecture, algorithms,
 experimental validation and limitations of AppLocator v0.0.10.
+
+## Support AppLocator
+
+AppLocator is free and open-source software.
+All features are available free of charge.
+
+If you find this project useful, you can support
+its independent development with a voluntary
+contribution via PayPal.
+
+[Support AppLocator via PayPal](https://paypal.me/marcorighi26)
+
+Suggested contribution: EUR 1.
+Any contribution is entirely optional.
