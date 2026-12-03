@@ -4,6 +4,45 @@
 
 App Android per individuare le applicazioni e le cartelle che le contengono nella Home del launcher Motorola. Autore: Marco Righi (marco.righi@cnr.it).
 
+
+## Download e installazione
+
+[Scarica AppLocator v0.0.10 APK](https://github.com/marcorighi/AppLocator/releases/download/v0.0.10/AppLocator-v0.0.10.apk)
+
+L'APK di produzione firmato e gratuito.
+Non occorre compilare i sorgenti ne ottenere il root.
+Installazione e 10 test funzionali superati
+sul Motorola Moto G57 con Android 17
+il 3 dicembre 2026.
+
+Installare Android Platform Tools (ADB) sul computer,
+scaricare l'APK e attivare il debug USB oppure
+il debug wireless su una rete fidata.
+
+```sh
+adb devices
+adb install AppLocator-v0.0.10.apk
+adb shell pm grant org.applocator android.permission.DUMP
+adb shell pm grant org.applocator android.permission.PACKAGE_USAGE_STATS
+adb shell appops set org.applocator GET_USAGE_STATS allow
+```
+
+Aprire AppLocator sul cellulare.
+Per l'evidenziazione attivare manualmente il servizio
+di accessibilita. Android potrebbe richiedere
+di consentire le impostazioni con restrizioni.
+
+Disattivare il debug dopo la configurazione.
+
+Per gli aggiornamenti utilizzare `adb install -r`
+solo con certificati di firma compatibili.
+La sostituzione di una versione debug richiede
+la disinstallazione, con perdita dei dati locali.
+
+Checksum e certificato di firma:
+[Release GitHub](https://github.com/marcorighi/AppLocator/releases/tag/v0.0.10).
+
+
 ## Funzionamento
 
 L'indice viene aggiornato all'avvio, al ritorno in primo piano e su richiesta. Cerca per nome, pacchetto e collocazione, senza distinzione tra maiuscole e accenti; da quattro caratteri tollera un singolo errore nel nome. Il pulsante X cancella la ricerca. Tocco breve: evidenzia direttamente l'icona o la cartella nella Home. Pressione lunga: menu per evidenziare, avviare l'app o mostrare mappa e dettagli. L'evidenziazione usa un servizio di accessibilità facoltativo; non sposta le icone.

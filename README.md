@@ -6,6 +6,45 @@ An Android application for finding apps and their containing folders on the Moto
 
 [Italian documentation](README.it.md) · [Privacy](PRIVACY.md) · [Changes](CHANGELOG.md)
 
+
+## Download and installation
+
+[Download AppLocator v0.0.10 APK](https://github.com/marcorighi/AppLocator/releases/download/v0.0.10/AppLocator-v0.0.10.apk)
+
+The signed production APK is free and open source.
+No compilation or root access is required.
+Installation and all 10 functional tests passed
+on Motorola Moto G57 running Android 17
+on 3 December 2026.
+
+Install Android Platform Tools (ADB) on a trusted
+computer, download the APK and enable USB debugging
+or wireless debugging on a trusted network.
+
+```sh
+adb devices
+adb install AppLocator-v0.0.10.apk
+adb shell pm grant org.applocator android.permission.DUMP
+adb shell pm grant org.applocator android.permission.PACKAGE_USAGE_STATS
+adb shell appops set org.applocator GET_USAGE_STATS allow
+```
+
+Open AppLocator on the phone.
+For live highlighting, manually enable its
+accessibility service. Android may require
+permission to allow restricted settings.
+
+Disable debugging after configuration.
+
+For existing installations, use `adb install -r`
+only when the signing certificates are compatible.
+Replacing a debug build requires uninstalling it
+first, which deletes its local settings and data.
+
+Checksums and signing certificate information:
+[GitHub release](https://github.com/marcorighi/AppLocator/releases/tag/v0.0.10).
+
+
 ## Features
 
 - Search by app name, package or location; accent-insensitive matching and one-edit fuzzy title matching for queries of at least four characters.
