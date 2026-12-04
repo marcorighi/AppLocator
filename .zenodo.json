@@ -6,7 +6,7 @@
       "orcid": "0000-0002-1448-0960"
     }
   ],
-  "description": "<p>Native Android software for searching applications and locating their containing folders on Motorola Launcher3. Includes a schematic map and optional user-initiated accessibility highlighting. V010 was validated on Motorola Moto G57; other launchers and devices remain unverified. The archive includes synthetic regression tests and no personal device dump.</p>",
+  "description": "<p>Native Android software for searching applications and locating their containing folders on Motorola Launcher3. Includes substring and fuzzy search, a schematic launcher map and optional user-initiated accessibility highlighting.</p><p>Version 0.0.11 updates the target SDK to API 36, improves system bar and display cutout handling, and introduces explicit accessibility disclosure and consent.</p><p>Validated on Motorola Moto G57: ten functional tests passed. Two separate builds on the same host produced byte-identical unsigned APK and AAB files. Other devices remain unverified.</p><p>Free and open-source software, developed as an independent personal project. No advertising, payments, donations or analytics. The source archive includes synthetic regression tests and no personal device dump.</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "gpl-3.0-only",
@@ -14,7 +14,18 @@
     "Android",
     "launcher",
     "app search",
-    "accessibility"
+    "accessibility",
+    "reproducible builds",
+    "open source software",
+    "Motorola Launcher3"
   ],
-  "version": "0.0.10"
+  "version": "0.0.11",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24696096",
+      "relation": "isDocumentedBy",
+      "scheme": "doi",
+      "resource_type": "publication-report"
+    }
+  ]
 }
