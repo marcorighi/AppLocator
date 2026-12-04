@@ -37,7 +37,7 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         int pad=(int)(16*getResources().getDisplayMetrics().density);
         root.setPadding(pad,pad,pad,pad);
-        TextView title=new TextView(this);title.setText("AppLocator V010");title.setTextSize(24);root.addView(title);
+        TextView title=new TextView(this);title.setText("AppLocator V011");title.setTextSize(24);root.addView(title);
         status=new TextView(this);root.addView(status);
         refresh=new Button(this);refresh.setText("Aggiorna indice");root.addView(refresh);
         LinearLayout searchRow=new LinearLayout(this);
@@ -64,7 +64,7 @@ public final class MainActivity extends Activity {
         count=new TextView(this);root.addView(count);
         ListView list=new ListView(this);adapter=new AppRows();list.setAdapter(adapter);root.addView(list,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
-        if(android.os.Build.VERSION.SDK_INT>=30){root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars());v.setPadding(pad+bars.left,pad+bars.top,pad+bars.right,pad+bars.bottom);return insets;});root.requestApplyInsets();}
+        if(android.os.Build.VERSION.SDK_INT>=30){root.setOnApplyWindowInsetsListener((v,insets)->{android.graphics.Insets bars=insets.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());v.setPadding(pad+bars.left,pad+bars.top,pad+bars.right,pad+bars.bottom);return insets;});root.requestApplyInsets();}
         query.addTextChangedListener(new TextWatcher(){
             public void beforeTextChanged(CharSequence s,int start,int c,int a){}
             public void onTextChanged(CharSequence s,int start,int before,int c){
@@ -254,6 +254,44 @@ public final class MainActivity extends Activity {
         int same=0;
         for(var i:snapshot.items.values())if(i.container==target.container && (i.type.equals("APP")||i.type.equals("FOLDER")) && LauncherIndex.normalize(i.title).equals(LauncherIndex.normalize(target.title)))same++;
         if(same!=1){Toast.makeText(this,"Nome ambiguo: utilizza la mappa.",Toast.LENGTH_LONG).show();return;}
+        if(!getPreferences(MODE_PRIVATE)
+                .getBoolean("accessibility_consent_v1",false)){
+            new AlertDialog.Builder(this)
+                .setTitle("Accessibilità: informativa e consenso")
+                .setMessage(
+                    "Per evidenziare una app o una cartella, "
+                    + "AppLocator usa il servizio di accessibilità "
+                    + "per leggere nomi, descrizioni e posizioni "
+                    + "degli elementi della Home Motorola. "
+                    + "Può tornare alla Home, scorrere le pagine "
+                    + "e mostrare un contorno temporaneo.\n\n"
+                    + "Questi dati sono elaborati localmente "
+                    + "durante una ricerca richiesta dall'utente. "
+                    + "Non vengono inviati in rete o condivisi. "
+                    + "Le icone non vengono spostate.\n\n"
+                    + "La funzione è facoltativa. Puoi usare "
+                    + "la ricerca e la mappa senza abilitarla. "
+                    + "Puoi disattivare il servizio in qualsiasi "
+                    + "momento nelle impostazioni di accessibilità."
+                )
+                .setNegativeButton("Non acconsento",null)
+                .setPositiveButton("Acconsento",(d,w)->{
+                    getPreferences(MODE_PRIVATE).edit()
+                        .putBoolean("accessibility_consent_v1",true)
+                        .apply();
+
+                    if(LocateService.available()){
+                        highlight(snapshot,map);
+                    }else{
+                        startActivity(new Intent(
+                            android.provider.Settings
+                                .ACTION_ACCESSIBILITY_SETTINGS
+                        ));
+                    }
+                }).show();
+            return;
+        }
+
         if(!LocateService.available()){
             new AlertDialog.Builder(this).setTitle("Attiva il servizio di accessibilità")
                 .setMessage("Funzione sperimentale e facoltativa. AppLocator legge solo la Home Motorola durante la ricerca richiesta e mostra un contorno temporaneo. Non usa Internet né sposta icone. Attiva AppLocator nelle impostazioni di accessibilità, poi torna qui e ripeti la richiesta.")
