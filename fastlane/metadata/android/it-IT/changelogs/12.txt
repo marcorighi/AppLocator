@@ -1,0 +1,1 @@
+Scansione tramite accessibilità senza ADB o DUMP. Indice privato persistente, navigazione corretta e mantenimento temporaneo dello schermo durante la scansione.

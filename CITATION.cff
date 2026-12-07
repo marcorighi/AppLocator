@@ -7,9 +7,11 @@ authors:
     given-names: Marco
     email: marco.righi@cnr.it
     orcid: https://orcid.org/0000-0002-1448-0960
-version: "0.0.11"
-date-released: 2026-12-04
-doi: 10.5281/zenodo.24830614
+version: "0.0.12"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24689799
+    description: "Concept DOI for all versions; version DOI pending publication"
 license: GPL-3.0-only
 repository-code: https://github.com/marcorighi/AppLocator
 keywords:

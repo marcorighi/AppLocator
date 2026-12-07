@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.0.12 (V012)
+
+- Replace DUMP-based acquisition with user-initiated accessibility scanning.
+- Remove DUMP and PACKAGE_USAGE_STATS permissions; no end-user ADB configuration.
+- Scan Home, dock and multi-page folders; store a private persistent index.
+- Use observed coordinates for the schematic map and verified page navigation for highlighting.
+- Resolve components conservatively by unique label; confirm app launch.
+- Keep screen on temporarily during a scan with bounded WAKE_LOCK.
+- Beta2 validated on Motorola Moto G57; see VALIDATION-V012.md.
+
 ## 0.0.11 (V011) — 2026-12-04
 
 - Updated compile and target SDK to Android API 36.

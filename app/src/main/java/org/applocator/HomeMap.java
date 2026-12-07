@@ -7,15 +7,18 @@ public final class HomeMap {
     public final LauncherIndex.Item target;
     public final int columns, rows, dockColumns;
     public final boolean dockOnly;
+    public final int screenWidth,screenHeight;
+    public boolean pixelMode(){return screenWidth>0&&screenHeight>0;}
     public final List<LauncherIndex.Item> home, dock;
     private HomeMap(LauncherIndex index, LauncherIndex.Item target) {
         this.target=target;
+        screenWidth=index.screenWidth;screenHeight=index.screenHeight;
         dockOnly=target.container==-101;
         columns=index.gridColumns; rows=index.gridRows; dockColumns=index.dockColumns;
         home=new ArrayList<>(); dock=new ArrayList<>();
         for(var item:index.items.values()) {
-            if(item.container==-101 && fits(item,dockColumns,1))dock.add(item);
-            if(!dockOnly && item.container==-100 && item.screen==target.screen && fits(item,columns,rows))home.add(item);
+            if(item.container==-101 && (pixelMode()?item.hasBounds():fits(item,dockColumns,1)))dock.add(item);
+            if(!dockOnly && item.container==-100 && item.screen==target.screen && (pixelMode()?item.hasBounds():fits(item,columns,rows)))home.add(item);
         }
     }
     static boolean fits(LauncherIndex.Item i,int columns,int rows){
@@ -27,12 +30,14 @@ public final class HomeMap {
             item=index.items.get(item.container);
             if(item==null||!item.type.equals("FOLDER"))return null;
         }
+        if(index.screenWidth>0&&index.screenHeight>0&&item.hasBounds())return new HomeMap(index,item);
         if(item.container==-101 && fits(item,index.dockColumns,1))return new HomeMap(index,item);
         if(item.container==-100 && fits(item,index.gridColumns,index.gridRows))return new HomeMap(index,item);
         return null;
     }
     public static String label(LauncherIndex.Item item){
         if(item.type.equals("WIDGET")){
+            if(item.hasBounds())return "Widget"+(item.title.isEmpty()?"":" · "+item.title);
             if(item.pkg.equals("no.nrk.yr"))return "Widget · Yr";
             if(item.pkg.equals("com.google.android.calendar"))return "Widget · Calendar";
             return "Widget"+(item.pkg.isEmpty()?"":" · "+item.pkg);

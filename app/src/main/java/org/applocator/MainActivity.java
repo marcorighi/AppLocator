@@ -37,7 +37,7 @@ public final class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
         int pad=(int)(16*getResources().getDisplayMetrics().density);
         root.setPadding(pad,pad,pad,pad);
-        TextView title=new TextView(this);title.setText("AppLocator V011");title.setTextSize(24);root.addView(title);
+        TextView title=new TextView(this);title.setText("AppLocator V012");title.setTextSize(24);root.addView(title);
         status=new TextView(this);root.addView(status);
         refresh=new Button(this);refresh.setText("Aggiorna indice");root.addView(refresh);
         LinearLayout searchRow=new LinearLayout(this);
@@ -60,7 +60,7 @@ public final class MainActivity extends Activity {
         clearQuery.setVisibility(View.INVISIBLE);
         searchRow.addView(clearQuery,new LinearLayout.LayoutParams(dp(52),dp(52)));
         root.addView(searchRow,new LinearLayout.LayoutParams(-1,-2));
-        filter=new Spinner(this);ArrayAdapter<String> filters=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,new String[]{"Tutte le applicazioni","Dentro le cartelle","Fuori dalle cartelle","Pacchetti con più icone","Non localizzate"});filters.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);filter.setAdapter(filters);root.addView(filter);
+        filter=new Spinner(this);ArrayAdapter<String> filters=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,new String[]{"Tutte le applicazioni","Dentro le cartelle","Fuori dalle cartelle","Pacchetti con più icone","Non localizzate / non identificate"});filters.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);filter.setAdapter(filters);root.addView(filter);
         count=new TextView(this);root.addView(count);
         ListView list=new ListView(this);adapter=new AppRows();list.setAdapter(adapter);root.addView(list,new LinearLayout.LayoutParams(-1,0,1));
         setContentView(root);
@@ -85,49 +85,52 @@ public final class MainActivity extends Activity {
             return false;
         });
         refresh.setOnClickListener(v->scan());
+        refresh.setOnLongClickListener(v->{new AlertDialog.Builder(this).setTitle("Elimina indice locale?").setMessage("Verranno eliminati nomi e coordinate salvati da AppLocator.").setPositiveButton("Elimina",(d,w)->{LocateService.cancelScan();ScanIndex.clear(this);index=null;shown.clear();adapter.notifyDataSetChanged();count.setText("0 risultati");status.setText("Indice eliminato. Premi Aggiorna indice.");}).setNegativeButton("Annulla",null).show();return true;});
         query.setSaveEnabled(true);
     }
     @Override protected void onResume(){
         super.onResume();
-        scan();
+        if(LocateService.scanRunning())LocateService.cancelScan();
+        scanning=false;refresh.setEnabled(true);
+        try{
+            ScanIndex.Loaded loaded=ScanIndex.load(this);index=loaded==null?null:loaded.index;updated=loaded==null?0:loaded.updated;
+            String report=ScanReport.read(this).trim();String last=report.isEmpty()?"":report.substring(report.lastIndexOf('\n')+1);
+            stale=!last.isEmpty()&&!last.contains("AUTO END PASS");
+            if(index==null){shown.clear();adapter.notifyDataSetChanged();count.setText("0 risultati");status.setText("Premi Aggiorna indice per la scansione iniziale."+(last.isEmpty()?"":"\n"+last));}
+            else {render();if(stale)status.setText("Indice precedente: ultima scansione non confermata.\n"+last);}
+        }catch(Exception e){index=null;shown.clear();adapter.notifyDataSetChanged();count.setText("0 risultati");status.setText("Indice non leggibile. Avvia una nuova scansione.");}
+    }
+    private boolean ensureConsent(){
+        if(!getPreferences(MODE_PRIVATE).getBoolean("accessibility_consent_v012",false)){
+            new AlertDialog.Builder(this).setTitle("Accessibilità: informativa e consenso")
+                .setMessage("AppLocator legge nomi, coordinate e cartelle della Home Motorola. Durante la scansione richiesta torna alla Home, scorre le pagine e apre e chiude le cartelle. Non sposta icone e non apre le applicazioni. L’indice è salvato solo nell’area privata del telefono, senza Internet o condivisione. Puoi eliminarlo tenendo premuto Aggiorna indice e puoi disattivare il servizio nelle impostazioni. Senza consenso la scansione non è disponibile.")
+                .setNegativeButton("Non acconsento",null).setPositiveButton("Acconsento",(d,w)->{getPreferences(MODE_PRIVATE).edit().putBoolean("accessibility_consent_v012",true).apply();if(!LocateService.available())startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));else status.setText("Consenso acquisito. Premi Aggiorna indice.");}).show();return false;
+        }
+        if(!LocateService.available()){
+            new AlertDialog.Builder(this).setTitle("Attiva accessibilità").setMessage("Attiva AppLocator nelle impostazioni, poi torna e premi Aggiorna indice.").setNegativeButton("Annulla",null).setPositiveButton("Impostazioni",(d,w)->startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))).show();return false;
+        }
+        return true;
     }
     private void scan(){
-        if(isFinishing()||isDestroyed())return;
-        // A resumed activity needs a fresh snapshot, even if a previous scan is still running.
-        if(scanning){refreshPending=true;return;}
-        scanning=true;
-        refresh.setEnabled(false);status.setText("Lettura del launcher in corso…");
-        new Thread(()->{
-            File dump=null;Process proc=null;
-            try{
-                dump=File.createTempFile("launcher-", ".txt",getCacheDir());
-                proc=new ProcessBuilder("/system/bin/dumpsys","-t","15","activity","com.motorola.launcher3","--all").redirectErrorStream(true).redirectOutput(dump).start();
-                if(!proc.waitFor(25,TimeUnit.SECONDS))throw new IOException("Timeout del launcher.");
-                if(proc.exitValue()!=0)throw new IOException("dumpsys: codice "+proc.exitValue());
-                if(dump.length()>32L*1024*1024)throw new IOException("Dump troppo grande.");
-                LauncherIndex next;
-                try(BufferedReader r=new BufferedReader(new InputStreamReader(new FileInputStream(dump),StandardCharsets.UTF_8))){next=LauncherIndex.parse(r);}
-                runOnUiThread(()->{if(isFinishing()||isDestroyed())return;index=next;updated=System.currentTimeMillis();stale=false;finishScan();});
-            }catch(Exception e){String msg=e.getMessage();runOnUiThread(()->{if(isFinishing()||isDestroyed())return;stale=true;finishScan();if(!scanning)status.setText("Aggiornamento fallito: "+msg+"\n"+(index==null?"Controllare i permessi DUMP e accesso utilizzo.":"Risultati precedenti, non aggiornati."));});}
-            finally{if(proc!=null&&proc.isAlive())proc.destroyForcibly();if(dump!=null)dump.delete();}
-        },"launcher-index").start();
-    }
-    private void finishScan(){
-        scanning=false;
-        if(refreshPending){refreshPending=false;scan();render();return;}
-        refresh.setEnabled(true);render();
+        if(!ensureConsent())return;
+        new AlertDialog.Builder(this).setTitle("Aggiorna indice")
+            .setMessage("La Home verrà esplorata automaticamente per un massimo di 4 minuti. Non toccare lo schermo durante la scansione. Per interrompere, torna in AppLocator oppure blocca lo schermo. L'indice precedente viene sostituito soltanto se la scansione termina correttamente.")
+            .setNegativeButton("Annulla",null).setPositiveButton("Avvia",(d,w)->{
+                scanning=true;refresh.setEnabled(false);status.setText("Scansione in corso…");
+                if(!LocateService.startScan()){scanning=false;refresh.setEnabled(true);status.setText("Scansione non avviata. Controlla il servizio di accessibilità.");}
+            }).show();
     }
     private void render(){
         if(index==null)return;
-        if(refresh.isEnabled()&&!stale)status.setText(index.apps+" icone app · "+index.folders+" cartelle · "+index.pages.size()+" pagine\nAggiornato: "+DateFormat.getDateTimeInstance().format(new Date(updated))+(index.unresolved>0?" · "+index.unresolved+" non risolte":""));
+        if(refresh.isEnabled()&&!stale)status.setText(index.apps+" icone app · "+index.folders+" cartelle · "+index.pages.size()+" pagine\nAggiornato: "+DateFormat.getDateTimeInstance().format(new Date(updated))+(index.unresolved>0?" · "+index.unresolved+" icone senza componente univoco":""));
         String q=LauncherIndex.normalize(query.getText().toString().trim());int mode=filter.getSelectedItemPosition();
-        Map<String,Integer> totals=new HashMap<>();for(var e:index.entries)for(var i:e.locations)totals.merge(i.user+":"+i.pkg,1,Integer::sum);
+        Map<String,Integer> totals=new HashMap<>();for(var e:index.entries)for(var i:e.locations)if(!i.pkg.isEmpty())totals.merge(i.user+":"+i.pkg,1,Integer::sum);
         shown.clear();
         TreeMap<Integer,ArrayList<LauncherIndex.Entry>> ranked=new TreeMap<>();
         for(var e:index.entries){
             boolean inner=false,outer=false,dup=false,unknown=e.locations.isEmpty();StringBuilder where=new StringBuilder();
-            for(var i:e.locations){var f=index.items.get(i.container);inner|=f!=null&&f.type.equals("FOLDER");outer|=i.container==-100||i.container==-101;unknown|=i.container!=-100&&i.container!=-101&&(f==null||!f.type.equals("FOLDER"));dup|=totals.getOrDefault(i.user+":"+i.pkg,0)>1;if(where.length()>0)where.append("\n");where.append(index.describe(i));}
-            if(where.length()==0)where.append("Nessuna icona rilevata nella Home o nel dock");
+            for(var i:e.locations){var f=index.items.get(i.container);inner|=f!=null&&f.type.equals("FOLDER");outer|=i.container==-100||i.container==-101;unknown|=i.container!=-100&&i.container!=-101&&(f==null||!f.type.equals("FOLDER"));dup|=!i.pkg.isEmpty()&&totals.getOrDefault(i.user+":"+i.pkg,0)>1;if(where.length()>0)where.append("\n");where.append(index.describe(i));}
+            if(where.length()==0)where.append("Nessuna posizione associata univocamente nella Home o nel dock");
             if((mode==1&&!inner)||(mode==2&&!outer)||(mode==3&&!dup)||(mode==4&&!unknown))continue;
             int score=LauncherIndex.searchScore(q,e.title,e.pkg,where.toString());
             if(score<0)continue;
@@ -224,7 +227,7 @@ public final class MainActivity extends Activity {
             }).setNegativeButton("Annulla",null).show();
     }
     private void details(LauncherIndex.Entry e){
-        StringBuilder text=new StringBuilder(e.pkg);for(var i:e.locations)text.append("\n\n").append(index.describe(i));
+        StringBuilder text=new StringBuilder(e.pkg.isEmpty()?"Componente non identificato univocamente":e.pkg);for(var i:e.locations)text.append("\n\n").append(index.describe(i));
         if(e.locations.isEmpty())text.append("\n\nNessuna collocazione nel modello.");
         AlertDialog.Builder b=new AlertDialog.Builder(this).setTitle(e.title).setMessage(text).setNegativeButton("Chiudi",null);
         if(!e.locations.isEmpty())b.setPositiveButton("Apri app",(dialog,which)->launch(e));
@@ -254,53 +257,11 @@ public final class MainActivity extends Activity {
         int same=0;
         for(var i:snapshot.items.values())if(i.container==target.container && (i.type.equals("APP")||i.type.equals("FOLDER")) && LauncherIndex.normalize(i.title).equals(LauncherIndex.normalize(target.title)))same++;
         if(same!=1){Toast.makeText(this,"Nome ambiguo: utilizza la mappa.",Toast.LENGTH_LONG).show();return;}
-        if(!getPreferences(MODE_PRIVATE)
-                .getBoolean("accessibility_consent_v1",false)){
-            new AlertDialog.Builder(this)
-                .setTitle("Accessibilità: informativa e consenso")
-                .setMessage(
-                    "Per evidenziare una app o una cartella, "
-                    + "AppLocator usa il servizio di accessibilità "
-                    + "per leggere nomi, descrizioni e posizioni "
-                    + "degli elementi della Home Motorola. "
-                    + "Può tornare alla Home, scorrere le pagine "
-                    + "e mostrare un contorno temporaneo.\n\n"
-                    + "Questi dati sono elaborati localmente "
-                    + "durante una ricerca richiesta dall'utente. "
-                    + "Non vengono inviati in rete o condivisi. "
-                    + "Le icone non vengono spostate.\n\n"
-                    + "La funzione è facoltativa. Puoi usare "
-                    + "la ricerca e la mappa senza abilitarla. "
-                    + "Puoi disattivare il servizio in qualsiasi "
-                    + "momento nelle impostazioni di accessibilità."
-                )
-                .setNegativeButton("Non acconsento",null)
-                .setPositiveButton("Acconsento",(d,w)->{
-                    getPreferences(MODE_PRIVATE).edit()
-                        .putBoolean("accessibility_consent_v1",true)
-                        .apply();
-
-                    if(LocateService.available()){
-                        highlight(snapshot,map);
-                    }else{
-                        startActivity(new Intent(
-                            android.provider.Settings
-                                .ACTION_ACCESSIBILITY_SETTINGS
-                        ));
-                    }
-                }).show();
-            return;
-        }
-
-        if(!LocateService.available()){
-            new AlertDialog.Builder(this).setTitle("Attiva il servizio di accessibilità")
-                .setMessage("Funzione sperimentale e facoltativa. AppLocator legge solo la Home Motorola durante la ricerca richiesta e mostra un contorno temporaneo. Non usa Internet né sposta icone. Attiva AppLocator nelle impostazioni di accessibilità, poi torna qui e ripeti la richiesta.")
-                .setNegativeButton("Annulla",null).setPositiveButton("Impostazioni",(d,w)->startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))).show();return;
-        }
-        LocateService.locate(name,target.type.equals("FOLDER"),map.dockOnly,snapshot.pages.size());
+        if(!ensureConsent())return;
+        LocateService.locate(snapshot,target);
     }
     private void launch(LauncherIndex.Entry e){
-        if(e.locations.isEmpty()){Toast.makeText(this,"Componente di avvio non disponibile nell’indice.",Toast.LENGTH_LONG).show();return;}
-        try{var item=e.locations.get(0);if(item.user!=0 || !android.os.Process.myUserHandle().equals(android.os.UserHandle.getUserHandleForUid(0)))throw new IllegalStateException("Profilo utente diverso");ComponentName c=ComponentName.unflattenFromString(item.flatComponent());if(c==null)throw new IllegalStateException("Componente non valido");Intent intent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(intent);}catch(Exception ex){Toast.makeText(this,"Impossibile aprire l’app: "+ex.getMessage(),Toast.LENGTH_LONG).show();}
+        if(e.locations.isEmpty()||e.locations.get(0).flatComponent().isEmpty()){Toast.makeText(this,"Componente di avvio non identificato univocamente.",Toast.LENGTH_LONG).show();return;}
+        try{var item=e.locations.get(0);if(item.user!=0 || !android.os.Process.myUserHandle().equals(android.os.UserHandle.getUserHandleForUid(0)))throw new IllegalStateException("Profilo utente diverso");ComponentName c=ComponentName.unflattenFromString(item.flatComponent());if(c==null)throw new IllegalStateException("Componente non valido");Intent intent=new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setComponent(c).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);new AlertDialog.Builder(this).setTitle("Aprire l’app associata?").setMessage("Associazione per etichetta, non verificata dal launcher:\n"+e.title+"\n"+c.getPackageName()).setNegativeButton("Annulla",null).setPositiveButton("Apri",(d,w)->{try{startActivity(intent);}catch(RuntimeException ex){Toast.makeText(this,"Impossibile aprire l’app.",Toast.LENGTH_LONG).show();}}).show();}catch(Exception ex){Toast.makeText(this,"Impossibile aprire l’app: "+ex.getMessage(),Toast.LENGTH_LONG).show();}
     }
 }

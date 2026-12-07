@@ -15,7 +15,15 @@ public final class LauncherIndex {
     public static final class Item {
         public final int id, container, screen, x, y, rank, user, spanX, spanY;
         public final String type, component, title, pkg;
+        public final int left,top,right,bottom;
+        Item(int id,String type,int container,int screen,int x,int y,int rank,String title,String flat,int left,int top,int right,int bottom){
+            this.id=id;this.type=type;this.container=container;this.screen=screen;this.x=x;this.y=y;this.rank=rank;this.user=0;this.spanX=1;this.spanY=1;
+            this.title=title;this.component=flat.isEmpty()?"":"ComponentInfo{"+flat+"}";this.pkg=flat.contains("/")?flat.substring(0,flat.indexOf('/')):"";
+            this.left=left;this.top=top;this.right=right;this.bottom=bottom;
+        }
+        public boolean hasBounds(){return left>=0&&top>=0&&right>left&&bottom>top;}
         Item(Matcher m) {
+            left=top=right=bottom=-1;
             id=num(m,1); type=m.group(2); container=num(m,3); component=m.group(4);
             screen=num(m,5); x=num(m,6); y=num(m,7); rank=num(m,8); user=num(m,9);
             Matcher span=SPAN.matcher(m.group());
@@ -38,6 +46,7 @@ public final class LauncherIndex {
     public final List<Integer> pages=new ArrayList<>();
     public final List<Entry> entries=new ArrayList<>();
     public int gridRows,gridColumns,dockColumns;
+    public int screenWidth,screenHeight;
     public int apps,folders,widgets,inside,home,dock,duplicates,unplaced,unresolved;
     public static LauncherIndex parse(Reader input) throws IOException {
         LauncherIndex result=new LauncherIndex();
@@ -108,7 +117,9 @@ public final class LauncherIndex {
     }
     public String page(int id){int n=pages.indexOf(id);return n<0?"Schermata ID "+id:"Pagina "+(n+1)+" di "+pages.size();}
     private String position(Item i){
+        if(i.container==-101&&i.hasBounds())return "Dock · posizione nella mappa";
         if(i.container==-101)return "Dock, posizione "+(i.x>=0?Integer.toString(i.x+1):"non disponibile");
+        if(i.container==-100&&i.hasBounds())return page(i.screen)+" · posizione nella mappa";
         if(i.container==-100)return page(i.screen)+(i.x>=0&&i.y>=0?", riga "+(i.y+1)+", colonna "+(i.x+1):", coordinate non disponibili");
         return "Contenitore "+i.container+" (posizione non verificata)";
     }
@@ -116,6 +127,6 @@ public final class LauncherIndex {
         if(i.container==-100||i.container==-101)return "Fuori dalle cartelle · "+position(i);
         Item f=items.get(i.container);
         if(f==null||!f.type.equals("FOLDER"))return position(i);
-        return "Cartella: "+(f.title.isEmpty()?"(senza nome)":f.title)+"\n"+position(f)+"\nOrdine interno: "+(i.rank>=0?Integer.toString(i.rank+1):"non disponibile");
+        return "Cartella: "+(f.title.isEmpty()?"(senza nome)":f.title)+"\n"+position(f)+(i.hasBounds()?"\nOrdine di scansione: ":"\nOrdine interno: ")+(i.rank>=0?Integer.toString(i.rank+1):"non disponibile");
     }
 }

@@ -6,7 +6,7 @@
       "orcid": "0000-0002-1448-0960"
     }
   ],
-  "description": "<p>Native Android software for searching applications and locating their containing folders on Motorola Launcher3. Includes substring and fuzzy search, a schematic launcher map and optional user-initiated accessibility highlighting.</p><p>Version 0.0.11 updates the target SDK to API 36, improves system bar and display cutout handling, and introduces explicit accessibility disclosure and consent.</p><p>Validated on Motorola Moto G57: ten functional tests passed. Two separate builds on the same host produced byte-identical unsigned APK and AAB files. Other devices remain unverified.</p><p>Free and open-source software, developed as an independent personal project. No advertising, payments, donations or analytics. The source archive includes synthetic regression tests and no personal device dump.</p>",
+  "description": "<p>AppLocator locates applications and their containing folders on Motorola Launcher3. Version 0.0.12 replaces privileged diagnostic acquisition with user-consented accessibility scanning, a private persistent index, and a coordinate-based schematic map. No ADB configuration is required for end users. The scan temporarily keeps the screen on without changing the system timeout.</p><p>Beta2 validation on Motorola Moto G57 recorded three pages, 25 folders and 308 app occurrences inside folders, with the original 60-second timeout preserved. Five automated test suites passed, including nine navigation assertions. Compatibility with other devices is unverified. Component associations use unique matching labels from the Android launchable-app catalog, not authoritative launcher package identifiers.</p><p>Free and open-source software, independent personal project, no Internet permission, advertising, payments, donations or analytics. No personal device dump is distributed. The related technical report describes version 0.0.10.</p>",
   "upload_type": "software",
   "access_right": "open",
   "license": "gpl-3.0-only",
@@ -19,7 +19,7 @@
     "open source software",
     "Motorola Launcher3"
   ],
-  "version": "0.0.11",
+  "version": "0.0.12",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.24696096",

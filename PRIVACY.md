@@ -1,24 +1,23 @@
 # Privacy and permissions / Riservatezza e permessi
 
-AppLocator V011 requests DUMP and PACKAGE_USAGE_STATS and provides an optional accessibility service. These are sensitive permissions, not ordinary search permissions. DUMP enables reading diagnostic information; usage access is required by the tested setup. ADB grants are performed by the device owner. The app runs `/system/bin/dumpsys -t 15 activity com.motorola.launcher3 --all`, redirects output into a temporary file in its private cache, parses it, and attempts to delete the file in a finally block. A crash, forced termination or deletion failure could leave temporary data. The current index is held in memory, with an older in-memory index retained on scan failure. Legacy V001a installations may retain a previous dump in private files. Clearing application storage removes local app data but also resets its settings.
+## English
 
-The optional accessibility service is configured for Motorola Launcher3 and accesses window content during a user-requested search. It can return to Home, use explicit launcher scroll actions and show a non-touchable overlay. Its permission grants access to window content; users should enable it only when needed. The service does not simulate taps or modify icon placement. The reviewed manifest does not declare INTERNET; the reviewed source has no network transfer, analytics or advertising implementation. This is a source-level observation, not a certification of the Android platform or third-party launchers. No personal device dump is included in the repository.
+AppLocator V012 does not request DUMP, PACKAGE_USAGE_STATS or INTERNET. It requests the ordinary WAKE_LOCK permission to keep the screen on temporarily during an explicitly requested scan. The accessibility service requires manual Android authorization and explicit in-app consent for the new V012 acquisition mechanism. Without consent and an enabled service, the scan and live highlighting are unavailable.
 
-Italiano: l'indice contiene nomi, pacchetti, cartelle, posizioni e identificativi di profilo delle app. Il dump viene letto in cache privata e ne viene tentata la cancellazione a fine scansione; un arresto anomalo può lasciare residui. L'indice è in memoria; vecchie installazioni V001a possono conservare un dump privato. DUMP, accesso utilizzo e accessibilità sono permessi sensibili. L'accessibilità è facoltativa, limitata nella configurazione al launcher Motorola e usata per richieste esplicite. Non è implementato alcun trasferimento in rete nel codice esaminato. Disabilitare i permessi quando non servono. Non condividere dump reali per segnalare problemi.
+The service is configured for Motorola Launcher3. During user-initiated scanning or highlighting it reads visible launcher labels, widget and folder information, and screen coordinates. It can return to Home, scroll, open and close folders through accessibility actions, and display a temporary non-interactive highlight. It is not designed to move icons, open apps during a scan, or monitor other apps. Scanning is bounded to four minutes; the screen wake lock is bounded and released on completion or cancellation. The system timeout is not changed. The user can interrupt by returning to AppLocator or locking the screen.
+
+The private index stores observed labels, folder structure, positions, screen dimensions and update time. The app queries launchable activities locally to associate unique labels with components. A private diagnostic report stores timestamps, states, aggregate counts and error categories. The index is reused between openings; long press Refresh index to delete the index. Clearing application storage deletes all local files, report and preferences, and resets consent. Old versions may have private legacy data; clearing storage removes it. Users may disable the service in Android settings at any time.
+
+The reviewed manifest does not declare Internet permission. The reviewed implementation contains no network transfer, analytics, advertising, payments or donations. No real device dump or private index is included in the repository. This statement concerns the app source, not Android or third-party launcher behavior. Do not share private indexes or real device dumps when reporting issues.
+
+## Italiano
+
+AppLocator V012 non richiede DUMP, PACKAGE_USAGE_STATS o INTERNET. Richiede WAKE_LOCK, un permesso ordinario, per mantenere temporaneamente acceso lo schermo durante una scansione esplicitamente richiesta. Il servizio di accessibilità richiede autorizzazione manuale Android e consenso esplicito nell'app per la nuova acquisizione V012. Senza consenso e servizio attivo, scansione ed evidenziazione non sono disponibili.
+
+Il servizio è configurato per Motorola Launcher3. Durante scansione o evidenziazione richieste dall'utente legge etichette visibili, cartelle, widget e coordinate. Può tornare alla Home, scorrere, aprire e chiudere cartelle tramite azioni di accessibilità e mostrare un contorno temporaneo non interattivo. Non è progettato per spostare icone, avviare app durante la scansione o monitorare altre app. Scansione limitata a quattro minuti; il blocco schermo temporaneo viene rilasciato al termine o all'annullamento. Il timeout di sistema non viene modificato. Per interrompere, tornare in AppLocator o bloccare lo schermo.
+
+L'indice privato conserva etichette osservate, struttura delle cartelle, coordinate, dimensioni dello schermo e data di aggiornamento. Il catalogo delle attività avviabili viene interrogato localmente per associazioni per etichetta univoca. Un rapporto privato registra timestamp, stati, conteggi aggregati e categorie di errore. L'indice è riutilizzato tra le aperture; tenere premuto Aggiorna indice per eliminarlo. La cancellazione dei dati dell'app elimina anche rapporto, preferenze, eventuali residui di vecchie versioni e consenso. Il servizio può essere disattivato nelle impostazioni Android in qualsiasi momento.
+
+Il manifest esaminato non dichiara il permesso Internet. Il codice esaminato non implementa trasferimenti in rete, analisi, pubblicità, pagamenti o donazioni. Nessun dump reale o indice privato è distribuito. Questa dichiarazione riguarda il codice dell'app, non Android o launcher di terze parti. Non condividere indici privati o dump reali nelle segnalazioni.
 
 Contact / Contatto: Marco Righi, marco.righi@cnr.it.
-
-
-## Accessibility consent / Consenso all'accessibilità
-
-V011 introduces an explicit in-app disclosure and consent
-before the first use of the optional accessibility feature.
-The consent decision is stored locally in application
-preferences. No accessibility content is saved by this
-mechanism. The service can be disabled in Android settings.
-
-V011 introduce un'informativa e un consenso esplicito
-prima del primo utilizzo della funzione di accessibilità.
-Il consenso viene memorizzato nelle preferenze locali.
-Questo meccanismo non salva il contenuto delle schermate.
-Il servizio può essere disattivato nelle impostazioni Android.

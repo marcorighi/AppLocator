@@ -1,0 +1,1 @@
+New accessibility-based scanning without ADB or DUMP. Private persistent index, improved page navigation and temporary screen wake lock during scanning.

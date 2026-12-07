@@ -19,73 +19,99 @@ public final class LocateService extends AccessibilityService {
     private long deadline,highlightUntil,nextScroll;
     private int remaining;
     private WindowManager wm;
+    private AutoScanner scanner;
     private Outline overlay;
     private Rect lastBounds;
     private final Runnable tick=this::poll;
-    @Override protected void onServiceConnected(){super.onServiceConnected();instance=this;wm=(WindowManager)getSystemService(WINDOW_SERVICE);}
+    @Override protected void onServiceConnected(){super.onServiceConnected();if(scanner!=null)scanner.cancel("riconnessione");instance=this;wm=(WindowManager)getSystemService(WINDOW_SERVICE);scanner=new AutoScanner(this);}
     public static boolean available(){return instance!=null;}
-    public static void locate(String name,boolean folder,boolean dock,int pages){
-        LocateService s=instance;if(s!=null)s.begin(name,folder,dock,pages);
+    static boolean scanRunning(){return instance!=null&&instance.scanner!=null&&instance.scanner.running();}
+    static boolean startScan(){LocateService s=instance;if(s==null||s.scanner==null||s.scanner.running())return false;s.stop();return s.scanner.start();}
+    static void cancelScan(){if(scanRunning())instance.scanner.cancel("utente");}
+    public static void locate(LauncherIndex index,LauncherIndex.Item item){
+        LocateService s=instance;if(s!=null&&!scanRunning())s.begin(index,item);
     }
-    private void begin(String name,boolean isFolder,boolean isDock,int pages){
-        stop();target=name;folder=isFolder;dock=isDock;seenHome=false;backwards=false;
-        remaining=Math.min(20,Math.max(0,2*(pages-1)));deadline=SystemClock.uptimeMillis()+30000;nextScroll=SystemClock.uptimeMillis()+1600;
+    private LauncherIndex.Item selected;
+    private List<PageNavigation.Signature> signatures;
+    private int targetPage,stablePage,stableReads,expectedPage;
+    private long moveDeadline;
+    private static String key(String type,String label,Rect b){return type.toUpperCase(Locale.ROOT)+":"+label.trim()+":"+b.flattenToString();}
+    private static PageNavigation.Signature indexedPage(LauncherIndex index,int page){
+        List<String> all=new ArrayList<>(),anchors=new ArrayList<>();
+        for(LauncherIndex.Item i:index.items.values())if(i.container==-100&&i.screen==page&&i.hasBounds()){
+            String k=key(i.type,i.title,new Rect(i.left,i.top,i.right,i.bottom));all.add(k);
+            if(!i.type.equals("APP"))anchors.add(k);
+        }
+        return new PageNavigation.Signature(all,anchors);
+    }
+    private static PageNavigation.Signature livePage(AutoScanner.Snapshot snapshot){
+        List<String> all=new ArrayList<>(),anchors=new ArrayList<>();
+        for(AutoScanner.Item i:snapshot.workspace){String k=key(i.type,i.label,i.bounds);all.add(k);if(!i.type.equals("app"))anchors.add(k);}
+        return new PageNavigation.Signature(all,anchors);
+    }
+    private void begin(LauncherIndex index,LauncherIndex.Item item){
+        stop();
+        if(!item.hasBounds()){toast("Coordinate non disponibili. Aggiorna l’indice.");return;}
+        selected=item;target=item.title;folder=item.type.equals("FOLDER");dock=item.container==-101;
+        signatures=new ArrayList<>();for(int p:index.pages)signatures.add(indexedPage(index,p));
+        targetPage=dock?-1:index.pages.indexOf(item.screen);
+        if(!dock&&targetPage<0){stop();toast("Pagina non disponibile. Aggiorna l’indice.");return;}
+        seenHome=false;stablePage=-2;stableReads=0;expectedPage=-1;moveDeadline=0;
+        remaining=Math.max(0,signatures.size()-1);
+        deadline=SystemClock.uptimeMillis()+60000;nextScroll=SystemClock.uptimeMillis()+1200;
         if(!performGlobalAction(GLOBAL_ACTION_HOME)){stop();toast("Impossibile tornare alla Home.");return;}
-        toast("Ricerca di "+name+". Se necessario scorri le pagine a mano.");handler.postDelayed(tick,500);
+        handler.postDelayed(tick,500);
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { /* polling only while a user request is active */ }
-    @Override public void onInterrupt(){stop();}
-    @Override public boolean onUnbind(android.content.Intent intent){stop();if(instance==this)instance=null;return super.onUnbind(intent);}
-    @Override public void onDestroy(){stop();if(instance==this)instance=null;super.onDestroy();}
+    @Override public void onInterrupt(){stop();if(scanner!=null)scanner.cancel("onInterrupt");}
+    @Override public boolean onUnbind(android.content.Intent intent){stop();if(scanner!=null)scanner.cancel("onUnbind");if(instance==this)instance=null;return super.onUnbind(intent);}
+    @Override public void onDestroy(){stop();if(scanner!=null)scanner.cancel("onDestroy");if(instance==this)instance=null;super.onDestroy();}
     private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
-    private void stop(){handler.removeCallbacks(tick);target=null;highlightUntil=0;lastBounds=null;removeOutline();}
+    private void stop(){handler.removeCallbacks(tick);target=null;selected=null;signatures=null;highlightUntil=0;lastBounds=null;removeOutline();}
     private void removeOutline(){if(overlay!=null){try{wm.removeView(overlay);}catch(RuntimeException ignored){}overlay=null;}}
+    private void failLocate(String reason){android.util.Log.i("AppLocatorV012","LOCATE INCOMPLETE "+reason);stop();toast(reason);}
     private void poll(){
-        if(target==null)return;
+        if(selected==null)return;
         long now=SystemClock.uptimeMillis();
-        if(now>=deadline || (highlightUntil>0&&now>=highlightUntil)){boolean missed=highlightUntil==0;stop();if(missed)toast("Icona non individuata: usa la mappa di AppLocator.");return;}
+        if(highlightUntil>0&&now>=highlightUntil){stop();return;}
+        if(now>=deadline){failLocate("Icona non individuata. Aggiorna l’indice.");return;}
         AccessibilityNodeInfo root=getRootInActiveWindow();
         if(root==null||!PKG.contentEquals(root.getPackageName()==null?"":root.getPackageName())){
+            if(root!=null)root.recycle();
             if(seenHome){stop();return;}handler.postDelayed(tick,350);return;
         }
         seenHome=true;
-        List<AccessibilityNodeInfo> areas=root.findAccessibilityNodeInfosByViewId(PKG+":id/"+(dock?"hotseat":"workspace"));
-        ArrayList<Rect> found=new ArrayList<>();
-        AccessibilityNodeInfo workspace=null;
-        for(AccessibilityNodeInfo area:areas){if(!area.isVisibleToUser())continue;workspace=area;collect(area,found,0);}
-        if(found.size()==1){
-            Rect b=found.get(0);
-            if(highlightUntil==0){try{showOutline(b);highlightUntil=SystemClock.uptimeMillis()+HIGHLIGHT_MS;lastBounds=new Rect(b);}catch(RuntimeException ex){stop();toast("Sovrapposizione non disponibile.");return;}}
-            else if(!b.equals(lastBounds)){stop();return;}
-        }else if(highlightUntil!=0){stop();return;}
-        else if(!dock&&remaining>0&&workspace!=null&&now>=nextScroll){
-            // Only the launcher workspace's explicit accessibility scroll action, never a gesture.
-            int action=backwards?AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD:AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
-            boolean moved=workspace.performAction(action);
-            if(!moved&&!backwards){backwards=true;action=AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;moved=workspace.performAction(action);}
-            if(moved){remaining--;nextScroll=now+1200;}else remaining=0;
-        }
-        long nextDeadline=highlightUntil>0?Math.min(deadline,highlightUntil):deadline;
-        handler.postDelayed(tick,Math.max(0,Math.min(350,nextDeadline-SystemClock.uptimeMillis())));
-    }
-    private boolean match(CharSequence s){
-        if(s==null)return false;
-        String t=LauncherIndex.normalize(s.toString().trim()), n=LauncherIndex.normalize(target.trim());
-        if(t.equals(n))return true;
-        return folder&&(t.equals("cartella: "+n)||t.equals("cartella "+n)||t.equals("folder: "+n)||t.equals("folder "+n)||t.equals(n+", cartella")||t.equals(n+", folder"));
-    }
-    private void collect(AccessibilityNodeInfo node,List<Rect> found,int depth){
-        if(depth>25||!node.isVisibleToUser())return;
-        if(match(node.getText())||match(node.getContentDescription())){
-            AccessibilityNodeInfo clickable=node;
-            if(!clickable.isClickable()){AccessibilityNodeInfo parent=node.getParent();if(parent!=null&&parent.isClickable())clickable=parent;else clickable=null;}
-            if(clickable!=null){Rect b=new Rect();clickable.getBoundsInScreen(b);Rect screen=new Rect();rootBounds(node,screen);
-                if(!b.isEmpty()&&screen.contains(b)&&b.width()<screen.width()/2&&b.height()<screen.height()/2&&!found.contains(b))found.add(b);}
-        }
-        for(int i=0;i<node.getChildCount();i++){AccessibilityNodeInfo child=node.getChild(i);if(child!=null)collect(child,found,depth+1);}
-    }
-    private void rootBounds(AccessibilityNodeInfo node,Rect b){
-        android.util.DisplayMetrics metrics=new android.util.DisplayMetrics();wm.getDefaultDisplay().getRealMetrics(metrics);b.set(0,0,metrics.widthPixels,metrics.heightPixels);
+        AutoScanner.Snapshot s=new AutoScanner.Snapshot();
+        try{
+            s.walk(root,0,0);
+            if(s.truncated){failLocate("Gerarchia incompleta.");return;}
+            if(s.ws==null||s.fc!=null){if(highlightUntil>0){stop();return;}handler.postDelayed(tick,350);return;}
+            int current=dock?-1:PageNavigation.identify(signatures,livePage(s));
+            if(!dock&&expectedPage>=0&&now>=moveDeadline){failLocate("Cambio di pagina non confermato. Aggiorna l’indice.");return;}
+            if(current!=stablePage){stablePage=current;stableReads=1;}else stableReads++;
+            if(!dock&&(current<0||stableReads<3||(expectedPage>=0&&current!=expectedPage))){
+                if(highlightUntil>0){stop();return;}
+                handler.postDelayed(tick,350);return;
+            }
+            expectedPage=-1;
+            if(!dock&&current!=targetPage){
+                if(highlightUntil>0){stop();return;}
+                if(now<nextScroll){handler.postDelayed(tick,350);return;}
+                int direction=PageNavigation.direction(current,targetPage);
+                int action=direction<0?AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD:AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
+                if(remaining<=0||!s.ws.performAction(action)){failLocate("Scorrimento non disponibile. Usa la mappa.");return;}
+                remaining--;expectedPage=current+direction;moveDeadline=now+6500;nextScroll=now+1200;stableReads=0;
+                android.util.Log.i("AppLocatorV012","LOCATE MOVE current="+(current+1)+" target="+(targetPage+1)+" direction="+(direction<0?"BACKWARD":"FORWARD"));
+                handler.postDelayed(tick,700);return;
+            }
+            Rect expected=new Rect(selected.left,selected.top,selected.right,selected.bottom);
+            int matches=0;
+            for(AutoScanner.Item i:(dock?s.dock:s.workspace))if(i.type.equalsIgnoreCase(selected.type)&&LauncherIndex.normalize(i.label.trim()).equals(LauncherIndex.normalize(selected.title.trim()))&&i.bounds.equals(expected))matches++;
+            if(matches!=1){failLocate("Posizione cambiata o ambigua. Aggiorna l’indice.");return;}
+            if(highlightUntil==0){showOutline(expected);highlightUntil=SystemClock.uptimeMillis()+HIGHLIGHT_MS;lastBounds=new Rect(expected);android.util.Log.i("AppLocatorV012","LOCATE PASS page="+(dock?"dock":Integer.toString(current+1)));}
+            handler.postDelayed(tick,Math.max(0,Math.min(350,highlightUntil-SystemClock.uptimeMillis())));
+        }catch(RuntimeException e){failLocate("Evidenziazione non disponibile.");}
+        finally{s.close();root.recycle();}
     }
     private void showOutline(Rect bounds){
         removeOutline();overlay=new Outline(bounds);

@@ -2,7 +2,7 @@
     android:description="@string/locate_service_description"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeViewScrolled"
     android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagReportViewIds"
+    android:accessibilityFlags="flagReportViewIds|flagIncludeNotImportantViews"
     android:packageNames="com.motorola.launcher3"
     android:canRetrieveWindowContent="true"
     android:notificationTimeout="100" />
