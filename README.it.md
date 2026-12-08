@@ -31,7 +31,7 @@ JDK 17, Gradle 8.14.8, SDK Android 36, Build Tools 35.0.0, AGP 8.10.0. Non è in
 
 ## Citazione e licenza
 
-`CITATION.cff` e [DOI di tutte le versioni](https://doi.org/10.5281/zenodo.24689799). Il DOI specifico verrà registrato dopo la pubblicazione. GPL-3.0-only. Progetto personale indipendente; nessuna affiliazione con Motorola o Google e nessuna approvazione istituzionale dichiarata.
+`CITATION.cff` e [DOI di tutte le versioni](https://doi.org/10.5281/zenodo.24689799). [DOI della versione 0.0.12](https://doi.org/10.5281/zenodo.24969727). GPL-3.0-only. Progetto personale indipendente; nessuna affiliazione con Motorola o Google e nessuna approvazione istituzionale dichiarata.
 
 Copyright (C) 2026 Marco Righi.
 

@@ -42,7 +42,7 @@ Debug APK: `app/build/outputs/apk/debug/app-debug.apk`. Developers may use ADB f
 
 ## Citation and license
 
-Use `CITATION.cff`. [Concept DOI (all versions)](https://doi.org/10.5281/zenodo.24689799). Version-specific DOI will be recorded after publication. GPL-3.0-only; see `LICENSE`. Independent personal project, not affiliated with Motorola or Google; no institutional endorsement is asserted.
+Use `CITATION.cff`. [Concept DOI (all versions)](https://doi.org/10.5281/zenodo.24689799). [Version 0.0.12 DOI](https://doi.org/10.5281/zenodo.24969727). GPL-3.0-only; see `LICENSE`. Independent personal project, not affiliated with Motorola or Google; no institutional endorsement is asserted.
 
 Copyright (C) 2026 Marco Righi.
 
