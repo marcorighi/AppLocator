@@ -8,6 +8,10 @@ Android application for finding apps and their containing folders on the Motorol
 
 ## Download and installation
 
+**F-Droid:** [Add the AppLocator repository](https://marcorighi.github.io/AppLocator/fdroid/repo?fingerprint=6C449B44663437C81C362E208F423E56AA5E9195AC4615A79A4149562DCBB69E).
+
+This is the developer's independent repository, not the official F-Droid catalogue.
+
 Download the signed APK from [GitHub releases](https://github.com/marcorighi/AppLocator/releases). For version 0.0.12, install the APK using Android's ordinary package installer. If sideloading, Android may require permission to install from that source and an additional confirmation for restricted accessibility settings. No root, computer, ADB or debugging is required for end-user configuration.
 
 1. Open AppLocator and press **Aggiorna indice** (Refresh index).

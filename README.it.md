@@ -6,6 +6,10 @@ Applicazione Android per individuare le app e le cartelle che le contengono nell
 
 ## Download e installazione
 
+**F-Droid:** [Aggiungi il repository AppLocator](https://marcorighi.github.io/AppLocator/fdroid/repo?fingerprint=6C449B44663437C81C362E208F423E56AA5E9195AC4615A79A4149562DCBB69E).
+
+Si tratta del repository indipendente dello sviluppatore, non del catalogo ufficiale F-Droid.
+
 Scaricare l'APK firmato dalle [release GitHub](https://github.com/marcorighi/AppLocator/releases). Dalla versione 0.0.12 basta l'installatore ordinario Android. Per installazioni esterne allo store Android può richiedere l'autorizzazione della fonte e una conferma aggiuntiva per le impostazioni di accessibilità con restrizioni. Non servono computer, ADB, debug o root per configurare l'app.
 
 1. Aprire AppLocator e premere **Aggiorna indice**.
