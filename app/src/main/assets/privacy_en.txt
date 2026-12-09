@@ -1,0 +1,11 @@
+# Privacy and permissions — AppLocator V013
+
+AppLocator V013 does not request DUMP, PACKAGE_USAGE_STATS or INTERNET. It requests the ordinary WAKE_LOCK permission to keep the screen on temporarily during an explicitly requested scan. The accessibility service requires manual Android authorization and explicit in-app consent for the acquisition mechanism. Without consent and an enabled service, the scan and live highlighting are unavailable.
+
+The service is configured for Motorola Launcher3. During user-initiated scanning or highlighting it reads visible launcher labels, widget and folder information, and screen coordinates. It can return to Home, scroll, open and close folders through accessibility actions, and display a temporary non-interactive highlight. It is not designed to move icons, open apps during a scan, or monitor other apps. Scanning is bounded to four minutes; the screen wake lock is bounded and released on completion or cancellation. The system timeout is not changed. The user can interrupt by returning to AppLocator or locking the screen.
+
+The private index stores observed labels, folder structure, positions, screen dimensions and update time. The app queries launchable activities locally to associate unique labels with components. A private diagnostic report stores timestamps, states, aggregate counts and error categories. The index is reused between openings; long press Refresh index to delete the index. Clearing application storage deletes all local files, report and preferences, and resets consent. Old versions may have private legacy data; clearing storage removes it. Users may disable the service in Android settings at any time.
+
+The reviewed manifest does not declare Internet permission. The reviewed implementation contains no network transfer, analytics, advertising, payments or donations. External links and email contact open another app only at the user’s request; AppLocator does not send its index or diagnostic report to it. No real device dump or private index is included in the repository. This statement concerns the app source, not Android or third-party launcher behavior. Do not share private indexes or real device dumps when reporting issues.
+
+Contact: Marco Righi, marco.righi@gmail.com.

@@ -1,0 +1,5 @@
+<resources>
+    <string name="clear_search">Limpar pesquisa</string>
+    <string name="locate_service_label">AppLocator – análise do início</string>
+    <string name="locate_service_description">Análise local a pedido: lê o início Motorola, abre e fecha pastas, percorre páginas e realça ícones. Não move ícones nem usa Internet.</string>
+</resources>

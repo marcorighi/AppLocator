@@ -1,5 +1,7 @@
 package org.applocator;
 
+import static org.applocator.UiText.tr;
+
 import android.content.Context;
 import android.graphics.*;
 import android.text.*;
@@ -14,7 +16,7 @@ public final class HomeMapView extends View {
     private float cellHeight;
     public HomeMapView(Context context,HomeMap map){
         super(context);this.map=map;density=getResources().getDisplayMetrics().density;
-        setContentDescription("Mappa schematica. Evidenziato: "+HomeMap.label(map.target));
+        setContentDescription(tr("Mappa schematica. Evidenziato: ")+HomeMap.label(map.target));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
     }
     private float dp(float value){return value*density;}

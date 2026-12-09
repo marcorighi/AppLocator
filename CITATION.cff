@@ -5,11 +5,9 @@ type: software
 authors:
   - family-names: Righi
     given-names: Marco
-    email: marco.righi@cnr.it
+    email: marco.righi@gmail.com
     orcid: https://orcid.org/0000-0002-1448-0960
-version: "0.0.12"
-date-released: 2026-12-08
-doi: 10.5281/zenodo.24969727
+version: "0.0.13"
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24689799

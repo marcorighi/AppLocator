@@ -1,0 +1,5 @@
+<resources>
+    <string name="clear_search">Cancella ricerca</string>
+    <string name="locate_service_label">AppLocator – scansione Home</string>
+    <string name="locate_service_description">Scansione locale su richiesta: legge la Home Motorola, apre e chiude cartelle, scorre pagine ed evidenzia icone. Non sposta icone e non usa Internet.</string>
+</resources>

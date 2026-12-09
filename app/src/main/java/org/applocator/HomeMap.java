@@ -1,5 +1,7 @@
 package org.applocator;
 
+import static org.applocator.UiText.tr;
+
 import java.util.*;
 
 /** A read-only, schematic map. Never derives Home coordinates from a folder child. */
@@ -42,6 +44,6 @@ public final class HomeMap {
             if(item.pkg.equals("com.google.android.calendar"))return "Widget · Calendar";
             return "Widget"+(item.pkg.isEmpty()?"":" · "+item.pkg);
         }
-        return item.title.isEmpty()||item.title.equals("null")?"(senza nome)":item.title;
+        return item.title.isEmpty()||item.title.equals("null")?tr("(senza nome)"):item.title;
     }
 }

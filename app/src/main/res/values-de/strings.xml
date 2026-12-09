@@ -1,0 +1,5 @@
+<resources>
+    <string name="clear_search">Suche löschen</string>
+    <string name="locate_service_label">AppLocator – Startbildschirm-Scan</string>
+    <string name="locate_service_description">Lokaler Scan auf Anfrage: liest den Motorola-Startbildschirm, öffnet und schließt Ordner, blättert und hebt Symbole hervor. Verschiebt keine Symbole und nutzt kein Internet.</string>
+</resources>

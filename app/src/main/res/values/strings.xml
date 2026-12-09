@@ -1,1 +1,5 @@
-<resources><string name="locate_service_description">Scansione locale su richiesta: legge la Home Motorola, apre e chiude cartelle, scorre pagine ed evidenzia icone. Non sposta icone e non usa Internet.</string><string name="clear_search">Cancella ricerca</string></resources>
+<resources>
+    <string name="clear_search">Clear search</string>
+    <string name="locate_service_label">AppLocator – Home scan</string>
+    <string name="locate_service_description">Local scanning on request: reads Motorola Home, opens and closes folders, scrolls pages and highlights icons. Does not move icons or use the Internet.</string>
+</resources>

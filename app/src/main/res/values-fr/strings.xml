@@ -1,0 +1,5 @@
+<resources>
+    <string name="clear_search">Effacer la recherche</string>
+    <string name="locate_service_label">AppLocator – analyse de l’accueil</string>
+    <string name="locate_service_description">Analyse locale sur demande : lit l’accueil Motorola, ouvre et ferme les dossiers, fait défiler les pages et surligne les icônes. Ne déplace pas les icônes et n’utilise pas Internet.</string>
+</resources>

@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24689799.svg)](https://doi.org/10.5281/zenodo.24689799)
 
-Applicazione Android per individuare le app e le cartelle che le contengono nella Home del launcher Motorola. Autore: Marco Righi (marco.righi@cnr.it).
+Applicazione Android per individuare le app e le cartelle che le contengono nella Home del launcher Motorola. Autore: Marco Righi (marco.righi@gmail.com).
 
 ## Download e installazione
 
@@ -21,6 +21,8 @@ Gli aggiornamenti richiedono un certificato di firma compatibile. La disinstalla
 
 ## Funzioni e limiti
 
+La V013 supporta italiano, inglese, francese, tedesco, spagnolo e portoghese. Auto segue la lingua Android quando supportata; le due scorciatoie si configurano dal menu Lingua. Il riconoscimento del launcher nelle nuove lingue richiede ancora prove su dispositivi reali.
+
 Ricerca per sottostringa, senza distinzione di accenti e fuzzy, filtri e pulsante X. Tocco breve per evidenziare l'icona o la cartella; pressione lunga per evidenziazione, avvio dell'app o mappa e dettagli. La scansione su richiesta apre e chiude le cartelle e scorre il launcher tramite accessibilità, senza spostare icone o avviare applicazioni. Indice privato persistente e mappa basata sulle coordinate osservate. Durante la scansione lo schermo viene mantenuto temporaneamente acceso senza modificare il timeout di sistema.
 
 Le associazioni con il catalogo Android sono per etichetta univoca, non per identificativo autorevole del launcher. L'avvio richiede conferma esplicita. Le etichette ambigue possono non avere un componente di avvio o un'icona identificata. Alcune app del catalogo possono non avere collocazione. I conteggi dei duplicati per pacchetto riguardano i componenti identificati. Lingua, profili, layout e azioni di accessibilità esposte dal launcher possono influire sul risultato. Aggiornare l'indice se la Home cambia. I widget possono comparire nella mappa; collegamenti e coppie di app potrebbero non essere riconosciuti distintamente.
@@ -28,6 +30,21 @@ Le associazioni con il catalogo Android sono per etichetta univoca, non per iden
 Beta2 validata su Motorola Moto G57: tre pagine, 25 cartelle, 308 occorrenze nelle cartelle. Altri telefoni e launcher non sono validati. API minima 26, target e compile 36: non costituiscono garanzia di compatibilità con tutti i sistemi intermedi. Vedere [VALIDATION-V012.md](VALIDATION-V012.md).
 
 Nessun permesso Internet, pubblicità, pagamento, donazione o analisi. Consultare [PRIVACY.md](PRIVACY.md).
+
+## Validazione sperimentale V013
+
+La V013 introduce sei lingue, scorciatoie linguistiche
+configurabili, normalizzazione Unicode estesa, gestione
+del singolare e del plurale e migliore contrasto testuale.
+
+La normalizzazione per la ricerca non altera le etichette
+originali. Rimangono disponibili la ricerca per sottostringa
+e quella approssimata mediante distanza di Levenshtein.
+
+Beta 5 collaudata su Motorola Moto G57: 319 icone indicizzate,
+25 cartelle, tre pagine e 13 icone senza componente univoco.
+
+Vedere [VALIDATION-V013.md](VALIDATION-V013.md).
 
 ## Compilazione e test
 

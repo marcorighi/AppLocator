@@ -1,0 +1,11 @@
+# Privacidade e permissões — AppLocator V013
+
+O AppLocator não solicita DUMP, PACKAGE_USAGE_STATS nem INTERNET. A permissão normal WAKE_LOCK mantém temporariamente o ecrã ligado durante uma análise expressamente solicitada. O serviço de acessibilidade exige autorização manual do Android e consentimento explícito na aplicação. Sem ambos, a análise e o realce em tempo real não estão disponíveis.
+
+O serviço está configurado para Motorola Launcher3. Durante uma análise ou um realce solicitado, lê etiquetas visíveis, informações de pastas e widgets e coordenadas do ecrã. Pode regressar ao início, percorrer páginas, abrir e fechar pastas através de ações de acessibilidade e apresentar um contorno temporário não interativo. Não foi concebido para mover ícones, abrir aplicações durante a análise ou monitorizar outras aplicações. A análise está limitada a quatro minutos; o bloqueio temporário que mantém o ecrã ligado é libertado no fim ou no cancelamento. O tempo limite do sistema não é alterado. Para interromper, volte ao AppLocator ou bloqueie o ecrã.
+
+O índice privado guarda etiquetas observadas, estrutura das pastas, posições, dimensões do ecrã e data de atualização. O catálogo de atividades iniciáveis é consultado localmente para associar etiquetas únicas a componentes. Um relatório privado guarda marcas temporais, estados, contagens agregadas e categorias de erros. O índice é reutilizado entre aberturas; mantenha premido Atualizar índice para o eliminar. Limpar os dados da aplicação elimina ficheiros locais, relatórios, preferências e eventuais dados antigos, e repõe o consentimento. O serviço pode ser desativado a qualquer momento nas definições Android.
+
+O manifesto não declara a permissão Internet. A aplicação não efetua transferências pela rede, análise de utilização, publicidade, pagamentos ou donativos. As ligações externas e o contacto por correio eletrónico abrem outra aplicação apenas a pedido do utilizador; o AppLocator não lhe envia o índice nem o relatório. Não são distribuídos dados reais do dispositivo nem índices privados. Esta declaração refere-se ao código AppLocator, não ao Android nem ao launcher de terceiros. Não partilhe índices privados nem dados reais do dispositivo ao comunicar problemas.
+
+Contacto: Marco Righi, marco.righi@gmail.com.

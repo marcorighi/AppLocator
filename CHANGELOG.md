@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.0.13 (V013)
+
+- Six interface languages: Italian, English, French,
+  German, Spanish and Portuguese.
+- Automatic language selection and two configurable shortcuts.
+- Localized help, privacy information and application menu.
+- Extended Unicode search normalization without modifying labels.
+- Localized singular/plural forms.
+- Improved system bar and secondary text contrast.
+- Correct Android-incompatible regular expression flag.
+- Additional folder parser and Unicode regression tests.
+- Improved scan failure diagnostics.
+- Preserve the V012 index format and accessibility consent.
+- No advertising, payments, donations, analytics or Internet permission.
+- Beta 5 validated on Motorola Moto G57.
+
 ## 0.0.12 (V012)
 
 - Replace DUMP-based acquisition with user-initiated accessibility scanning.

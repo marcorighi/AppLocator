@@ -1,5 +1,7 @@
 package org.applocator;
 
+import static org.applocator.UiText.tr;
+
 import android.accessibilityservice.AccessibilityService;
 import android.graphics.*;
 import android.os.*;
@@ -23,11 +25,11 @@ public final class LocateService extends AccessibilityService {
     private Outline overlay;
     private Rect lastBounds;
     private final Runnable tick=this::poll;
-    @Override protected void onServiceConnected(){super.onServiceConnected();if(scanner!=null)scanner.cancel("riconnessione");instance=this;wm=(WindowManager)getSystemService(WINDOW_SERVICE);scanner=new AutoScanner(this);}
+    @Override protected void onServiceConnected(){super.onServiceConnected();if(scanner!=null)scanner.cancel(tr("riconnessione"));instance=this;wm=(WindowManager)getSystemService(WINDOW_SERVICE);scanner=new AutoScanner(this);}
     public static boolean available(){return instance!=null;}
     static boolean scanRunning(){return instance!=null&&instance.scanner!=null&&instance.scanner.running();}
     static boolean startScan(){LocateService s=instance;if(s==null||s.scanner==null||s.scanner.running())return false;s.stop();return s.scanner.start();}
-    static void cancelScan(){if(scanRunning())instance.scanner.cancel("utente");}
+    static void cancelScan(){if(scanRunning())instance.scanner.cancel(tr("utente"));}
     public static void locate(LauncherIndex index,LauncherIndex.Item item){
         LocateService s=instance;if(s!=null&&!scanRunning())s.begin(index,item);
     }
@@ -51,15 +53,15 @@ public final class LocateService extends AccessibilityService {
     }
     private void begin(LauncherIndex index,LauncherIndex.Item item){
         stop();
-        if(!item.hasBounds()){toast("Coordinate non disponibili. Aggiorna l’indice.");return;}
+        if(!item.hasBounds()){toast(tr("Coordinate non disponibili. Aggiorna l’indice."));return;}
         selected=item;target=item.title;folder=item.type.equals("FOLDER");dock=item.container==-101;
         signatures=new ArrayList<>();for(int p:index.pages)signatures.add(indexedPage(index,p));
         targetPage=dock?-1:index.pages.indexOf(item.screen);
-        if(!dock&&targetPage<0){stop();toast("Pagina non disponibile. Aggiorna l’indice.");return;}
+        if(!dock&&targetPage<0){stop();toast(tr("Pagina non disponibile. Aggiorna l’indice."));return;}
         seenHome=false;stablePage=-2;stableReads=0;expectedPage=-1;moveDeadline=0;
         remaining=Math.max(0,signatures.size()-1);
         deadline=SystemClock.uptimeMillis()+60000;nextScroll=SystemClock.uptimeMillis()+1200;
-        if(!performGlobalAction(GLOBAL_ACTION_HOME)){stop();toast("Impossibile tornare alla Home.");return;}
+        if(!performGlobalAction(GLOBAL_ACTION_HOME)){stop();toast(tr("Impossibile tornare alla Home."));return;}
         handler.postDelayed(tick,500);
     }
     @Override public void onAccessibilityEvent(AccessibilityEvent event) { /* polling only while a user request is active */ }
@@ -74,7 +76,7 @@ public final class LocateService extends AccessibilityService {
         if(selected==null)return;
         long now=SystemClock.uptimeMillis();
         if(highlightUntil>0&&now>=highlightUntil){stop();return;}
-        if(now>=deadline){failLocate("Icona non individuata. Aggiorna l’indice.");return;}
+        if(now>=deadline){failLocate(tr("Icona non individuata. Aggiorna l’indice."));return;}
         AccessibilityNodeInfo root=getRootInActiveWindow();
         if(root==null||!PKG.contentEquals(root.getPackageName()==null?"":root.getPackageName())){
             if(root!=null)root.recycle();
@@ -84,10 +86,10 @@ public final class LocateService extends AccessibilityService {
         AutoScanner.Snapshot s=new AutoScanner.Snapshot();
         try{
             s.walk(root,0,0);
-            if(s.truncated){failLocate("Gerarchia incompleta.");return;}
+            if(s.truncated){failLocate(tr("Gerarchia incompleta."));return;}
             if(s.ws==null||s.fc!=null){if(highlightUntil>0){stop();return;}handler.postDelayed(tick,350);return;}
             int current=dock?-1:PageNavigation.identify(signatures,livePage(s));
-            if(!dock&&expectedPage>=0&&now>=moveDeadline){failLocate("Cambio di pagina non confermato. Aggiorna l’indice.");return;}
+            if(!dock&&expectedPage>=0&&now>=moveDeadline){failLocate(tr("Cambio di pagina non confermato. Aggiorna l’indice."));return;}
             if(current!=stablePage){stablePage=current;stableReads=1;}else stableReads++;
             if(!dock&&(current<0||stableReads<3||(expectedPage>=0&&current!=expectedPage))){
                 if(highlightUntil>0){stop();return;}
@@ -99,7 +101,7 @@ public final class LocateService extends AccessibilityService {
                 if(now<nextScroll){handler.postDelayed(tick,350);return;}
                 int direction=PageNavigation.direction(current,targetPage);
                 int action=direction<0?AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD:AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
-                if(remaining<=0||!s.ws.performAction(action)){failLocate("Scorrimento non disponibile. Usa la mappa.");return;}
+                if(remaining<=0||!s.ws.performAction(action)){failLocate(tr("Scorrimento non disponibile. Usa la mappa."));return;}
                 remaining--;expectedPage=current+direction;moveDeadline=now+6500;nextScroll=now+1200;stableReads=0;
                 android.util.Log.i("AppLocatorV012","LOCATE MOVE current="+(current+1)+" target="+(targetPage+1)+" direction="+(direction<0?"BACKWARD":"FORWARD"));
                 handler.postDelayed(tick,700);return;
@@ -107,10 +109,10 @@ public final class LocateService extends AccessibilityService {
             Rect expected=new Rect(selected.left,selected.top,selected.right,selected.bottom);
             int matches=0;
             for(AutoScanner.Item i:(dock?s.dock:s.workspace))if(i.type.equalsIgnoreCase(selected.type)&&LauncherIndex.normalize(i.label.trim()).equals(LauncherIndex.normalize(selected.title.trim()))&&i.bounds.equals(expected))matches++;
-            if(matches!=1){failLocate("Posizione cambiata o ambigua. Aggiorna l’indice.");return;}
+            if(matches!=1){failLocate(tr("Posizione cambiata o ambigua. Aggiorna l’indice."));return;}
             if(highlightUntil==0){showOutline(expected);highlightUntil=SystemClock.uptimeMillis()+HIGHLIGHT_MS;lastBounds=new Rect(expected);android.util.Log.i("AppLocatorV012","LOCATE PASS page="+(dock?"dock":Integer.toString(current+1)));}
             handler.postDelayed(tick,Math.max(0,Math.min(350,highlightUntil-SystemClock.uptimeMillis())));
-        }catch(RuntimeException e){failLocate("Evidenziazione non disponibile.");}
+        }catch(RuntimeException e){failLocate(tr("Evidenziazione non disponibile."));}
         finally{s.close();root.recycle();}
     }
     private void showOutline(Rect bounds){

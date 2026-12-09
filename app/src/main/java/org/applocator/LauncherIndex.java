@@ -1,5 +1,7 @@
 package org.applocator;
 
+import static org.applocator.UiText.tr;
+
 import java.io.*;
 import java.text.Normalizer;
 import java.util.*;
@@ -61,28 +63,28 @@ public final class LauncherIndex {
             if(p.matches()) {int v=Integer.parseInt(p.group(1)); if(!result.pages.contains(v))result.pages.add(v);}
             Matcher c=CATALOG.matcher(s);
             if(c.matches())catalog.put(c.group(2)+"\u0000"+c.group(1),c.group(1));
-            if(s.equals("---- items id map")){maps++; if(maps>1)throw new IOException("Più modelli nel dump: aggiornamento non applicato.");map=true;continue;}
+            if(s.equals("---- items id map")){maps++; if(maps>1)throw new IOException(tr("Più modelli nel dump: aggiornamento non applicato."));map=true;continue;}
             if(!map)continue;
             if(s.equals("shortcut counts")){map=false;ended=true;continue;}
             if(s.isEmpty())continue;
             Matcher m=ITEM.matcher(s);
-            if(!m.matches())throw new IOException("Record non riconosciuto nella mappa ID.");
-            Item i=new Item(m); if(result.items.put(i.id,i)!=null)throw new IOException("ID duplicato: "+i.id);
+            if(!m.matches())throw new IOException(tr("Record non riconosciuto nella mappa ID."));
+            Item i=new Item(m); if(result.items.put(i.id,i)!=null)throw new IOException(tr("ID duplicato: ")+i.id);
         }
-        if(maps!=1 || !ended || result.items.isEmpty())throw new IOException("Modello assente o incompleto. Aprire la Home Motorola e riprovare.");
+        if(maps!=1 || !ended || result.items.isEmpty())throw new IOException(tr("Modello assente o incompleto. Aprire la Home Motorola e riprovare."));
         Map<String,Entry> byComponent=new LinkedHashMap<>(); Set<String> placedPackages=new HashSet<>(); Map<String,Integer> packageCount=new HashMap<>();
         for(Item i:result.items.values()){
             if(i.type.equals("FOLDER")){result.folders++;continue;}
             if(i.type.equals("WIDGET")){result.widgets++;continue;}
             if(!i.type.equals("APP"))continue;
-            if(i.pkg.isEmpty())throw new IOException("Componente applicazione non riconosciuto.");
+            if(i.pkg.isEmpty())throw new IOException(tr("Componente applicazione non riconosciuto."));
             result.apps++; placedPackages.add(i.pkg); packageCount.merge(i.user+":"+i.pkg,1,Integer::sum);
             if(i.container==-100)result.home++; else if(i.container==-101)result.dock++; else if(result.items.containsKey(i.container)&&result.items.get(i.container).type.equals("FOLDER"))result.inside++;else result.unresolved++;
             String key=i.user+":"+i.component;
             Entry e=byComponent.get(key);if(e==null){e=new Entry(i.title,i.pkg);byComponent.put(key,e);}
             e.locations.add(i);
         }
-        if(result.apps==0)throw new IOException("Nessuna app nella mappa ID.");
+        if(result.apps==0)throw new IOException(tr("Nessuna app nella mappa ID."));
         for(int count:packageCount.values())if(count>1)result.duplicates++;
         result.entries.addAll(byComponent.values());
         for(Map.Entry<String,String> c:catalog.entrySet()){
@@ -92,7 +94,25 @@ public final class LauncherIndex {
         result.entries.sort(Comparator.comparing(e->normalize(e.title)));
         return result;
     }
-    public static String normalize(String s){return Normalizer.normalize(s,Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.ROOT);}
+    /** Search key only: preserve every original title and launcher identity. */
+    public static String normalize(String s){
+        String decomposed=Normalizer.normalize(s.toLowerCase(Locale.ROOT),Normalizer.Form.NFD);
+        StringBuilder key=new StringBuilder(decomposed.length());
+        for(int i=0;i<decomposed.length();){
+            int cp=decomposed.codePointAt(i); i+=Character.charCount(cp);
+            int type=Character.getType(cp);
+            if(type==Character.NON_SPACING_MARK||type==Character.COMBINING_SPACING_MARK||type==Character.ENCLOSING_MARK)continue;
+            switch(cp){
+                case 'ß': key.append("ss");break;
+                case 'œ': key.append("oe");break;
+                case 'æ': key.append("ae");break;
+                case 'ø': key.append('o');break;
+                case 'ł': key.append('l');break;
+                default: key.appendCodePoint(cp);
+            }
+        }
+        return key.toString();
+    }
     /** Exact substring first; allow one edit in a title substring for queries >= 4 characters. */
     public static int searchScore(String query,String title,String pkg,String location){
         String q=normalize(query.trim()), t=normalize(title), p=normalize(pkg), l=normalize(location);
@@ -115,18 +135,18 @@ public final class LauncherIndex {
         for(int d:prev)if(d<=1)return true;
         return false;
     }
-    public String page(int id){int n=pages.indexOf(id);return n<0?"Schermata ID "+id:"Pagina "+(n+1)+" di "+pages.size();}
+    public String page(int id){int n=pages.indexOf(id);return n<0?tr("Schermata ID ")+id:tr("Pagina ")+(n+1)+tr(" di ")+pages.size();}
     private String position(Item i){
-        if(i.container==-101&&i.hasBounds())return "Dock · posizione nella mappa";
-        if(i.container==-101)return "Dock, posizione "+(i.x>=0?Integer.toString(i.x+1):"non disponibile");
-        if(i.container==-100&&i.hasBounds())return page(i.screen)+" · posizione nella mappa";
-        if(i.container==-100)return page(i.screen)+(i.x>=0&&i.y>=0?", riga "+(i.y+1)+", colonna "+(i.x+1):", coordinate non disponibili");
-        return "Contenitore "+i.container+" (posizione non verificata)";
+        if(i.container==-101&&i.hasBounds())return tr("Dock · posizione nella mappa");
+        if(i.container==-101)return tr("Dock, posizione ")+(i.x>=0?Integer.toString(i.x+1):tr("non disponibile"));
+        if(i.container==-100&&i.hasBounds())return page(i.screen)+tr(" · posizione nella mappa");
+        if(i.container==-100)return page(i.screen)+(i.x>=0&&i.y>=0?tr(", riga ")+(i.y+1)+tr(", colonna ")+(i.x+1):tr(", coordinate non disponibili"));
+        return tr("Contenitore ")+i.container+tr(" (posizione non verificata)");
     }
     public String describe(Item i){
-        if(i.container==-100||i.container==-101)return "Fuori dalle cartelle · "+position(i);
+        if(i.container==-100||i.container==-101)return tr("Fuori dalle cartelle · ")+position(i);
         Item f=items.get(i.container);
         if(f==null||!f.type.equals("FOLDER"))return position(i);
-        return "Cartella: "+(f.title.isEmpty()?"(senza nome)":f.title)+"\n"+position(f)+(i.hasBounds()?"\nOrdine di scansione: ":"\nOrdine interno: ")+(i.rank>=0?Integer.toString(i.rank+1):"non disponibile");
+        return tr("Cartella: ")+(f.title.isEmpty()?tr("(senza nome)"):f.title)+"\n"+position(f)+(i.hasBounds()?tr("\nOrdine di scansione: "):tr("\nOrdine interno: "))+(i.rank>=0?Integer.toString(i.rank+1):tr("non disponibile"));
     }
 }
